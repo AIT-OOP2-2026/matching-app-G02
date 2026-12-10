@@ -35,7 +35,10 @@
             {% set p = user.profile if user.profile and user.profile.user_id else none %}
             {% set l = user.lifestyle if user.lifestyle and user.lifestyle.user_id else none %}
             <tr>
-                <td><a href="{{ url_for('user.edit', user_id=user.user_id) }}">編集</a></td>
+                <td>
+                    <a href="{{ url_for('user.edit', user_id=user.user_id) }}">編集</a>
+                    <a href="{{ url_for('detail.edit', user_id=user.user_id) }}">詳細</a>
+                </td>
                 <td>{{ user.user_id }}</td>
                 <td>{{ user.name }}</td>
                 <td>{{ user.gender }}</td>
@@ -43,7 +46,7 @@
                 <td>{{ p.age }}歳</td>
                 <td>{{ p.height }}cm</td>
                 <td>{{ p.weight }}kg</td>
-                <td>{{ "{:,}".format(p.annual_income) }}円</td>
+                <td>{{ p.income_label }}</td>
                 <td>{{ p.deviation_score }}</td>
                 {% else %}
                 <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
