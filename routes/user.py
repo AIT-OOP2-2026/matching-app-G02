@@ -1,6 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, render_template, request, redirect, url_for, abort
 from peewee import JOIN
 from models import User, Profile, Lifestyle
+from models.user import GENDERS
 
 # Blueprintの作成
 user_bp = Blueprint('user', __name__, url_prefix='/users')
@@ -23,26 +24,33 @@ def list():
 
 @user_bp.route('/add', methods=['GET', 'POST'])
 def add():
-    
+
     if request.method == 'POST':
-        name = request.form['name']
-        age = request.form['age']
-        User.create(name=name, age=age)
+        name = request.form['name'].strip()
+        gender = request.form['gender']
+        # 名前が空、または選択肢にない性別は受け付けない
+        if not name or gender not in GENDERS:
+            abort(400)
+        User.create(name=name, gender=gender)
         return redirect(url_for('user.list'))
-    
-    return render_template('user_add.html')
+
+    return render_template('user_add.html', genders=GENDERS)
 
 
 @user_bp.route('/edit/<int:user_id>', methods=['GET', 'POST'])
 def edit(user_id):
-    user = User.get_or_none(User.id == user_id)
+    user = User.get_or_none(User.user_id == user_id)
     if not user:
         return redirect(url_for('user.list'))
 
     if request.method == 'POST':
-        user.name = request.form['name']
-        user.age = request.form['age']
+        name = request.form['name'].strip()
+        gender = request.form['gender']
+        if not name or gender not in GENDERS:
+            abort(400)
+        user.name = name
+        user.gender = gender
         user.save()
         return redirect(url_for('user.list'))
 
-    return render_template('user_edit.html', user=user)
+    return render_template('user_edit.html', user=user, genders=GENDERS)

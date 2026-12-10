@@ -1,11 +1,13 @@
 from peewee import Model, AutoField, CharField
 from .db import db
 
+# 性別の選択肢(画面と登録処理で共通して使う)
+GENDERS = ['男性', '女性', 'その他']
 
-# ユーザー基本情報（README 3章）
-# ※一覧表示の動作確認用の仮モデル。登録担当のモデルができたら置き換える。
+
+# ユーザー基本情報
 class User(Model):
-    user_id = AutoField()   # ユーザーID（主キー）
+    user_id = AutoField()   # ユーザーID
     name = CharField()      # 名前
     gender = CharField()    # 性別
 
