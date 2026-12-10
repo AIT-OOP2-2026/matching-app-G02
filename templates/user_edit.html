@@ -13,7 +13,7 @@
         <li>ユーザー編集</li>
     </ul>
 
-    <form action="{{ url_for('user.edit', user_id=user.id) }}" method="post">
+    <form action="{{ url_for('user.edit', user_id=user.user_id) }}" method="post">
         <label>名前: <input type="text" name="name" value="{{ user.name }}" required></label><br>
         <label>性別:
             <select name="gender" required>
