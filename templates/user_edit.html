@@ -15,10 +15,10 @@
         <li>ユーザー編集</li>
     </ul>
 
-    <form action="{{ url_for('user.edit', user_id=user.id) }}" method="post">
+    <form action="{{ url_for('user.edit', user_id=user.user_id) }}" method="post">
 
         <label>ユーザーID:
-            {{ user.id }}
+            {{ user.user_id }}
         </label><br>
 
         <label>名前:
