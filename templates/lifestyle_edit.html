@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>生活習慣編集</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>生活習慣を編集</h1>
+
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li><a href="{{ url_for('lifestyle.list') }}">生活習慣一覧</a></li>
+        <li>生活習慣編集</li>
+    </ul>
+
+    <form action="{{ url_for('lifestyle.edit', user_id=lifestyle.user_id) }}" method="post">
+
+        <label>喫煙:
+            <select name="smoking" required>
+                <option value="1" {% if lifestyle.smoking %}selected{% endif %}>
+                    する
+                </option>
+                <option value="0" {% if not lifestyle.smoking %}selected{% endif %}>
+                    しない
+                </option>
+            </select>
+        </label><br>
+
+        <label>飲酒:
+            <select name="drinking" required>
+                <option value="1" {% if lifestyle.drinking %}selected{% endif %}>
+                    する
+                </option>
+                <option value="0" {% if not lifestyle.drinking %}selected{% endif %}>
+                    しない
+                </option>
+            </select>
+        </label><br>
+
+        <button type="submit">保存</button>
+
+    </form>
+</body>
+</html>
