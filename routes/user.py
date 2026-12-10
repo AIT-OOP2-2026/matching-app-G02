@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, abort
-from models import User
+from peewee import JOIN
+from models import User, Profile, Lifestyle
 from models.user import GENDERS
 
 # Blueprintの作成
@@ -9,8 +10,14 @@ user_bp = Blueprint('user', __name__, url_prefix='/users')
 @user_bp.route('/')
 def list():
 
-    # データ取得
-    users = User.select()
+    # ユーザー・プロフィール・生活習慣を user_id で結合して1回で取得する
+    # （プロフィール等が未登録のユーザーも表示できるよう LEFT OUTER JOIN）
+    users = (User
+             .select(User, Profile, Lifestyle)
+             .join(Profile, JOIN.LEFT_OUTER, attr='profile')
+             .switch(User)
+             .join(Lifestyle, JOIN.LEFT_OUTER, attr='lifestyle')
+             .order_by(User.user_id))
 
     return render_template('user_list.html', title='ユーザー一覧', items=users)
 
@@ -32,7 +39,7 @@ def add():
 
 @user_bp.route('/edit/<int:user_id>', methods=['GET', 'POST'])
 def edit(user_id):
-    user = User.get_or_none(User.id == user_id)
+    user = User.get_or_none(User.user_id == user_id)
     if not user:
         return redirect(url_for('user.list'))
 

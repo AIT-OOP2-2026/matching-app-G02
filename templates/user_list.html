@@ -20,16 +20,43 @@
                 <th>ID</th>
                 <th>名前</th>
                 <th>性別</th>
+                <th>年齢</th>
+                <th>身長</th>
+                <th>体重</th>
+                <th>年収</th>
+                <th>偏差値</th>
+                <th>喫煙</th>
+                <th>飲酒</th>
             </tr>
         </thead>
         <tbody>
             {% for user in items %}
+            {# プロフィール・生活習慣が未登録の場合は user_id が None になる #}
+            {% set p = user.profile if user.profile and user.profile.user_id else none %}
+            {% set l = user.lifestyle if user.lifestyle and user.lifestyle.user_id else none %}
             <tr>
-                <td><a href="{{ url_for('user.edit', user_id=user.id) }}">編集</a></td>
-                <td>{{ user.id }}</td>
+                <td><a href="{{ url_for('user.edit', user_id=user.user_id) }}">編集</a></td>
+                <td>{{ user.user_id }}</td>
                 <td>{{ user.name }}</td>
                 <td>{{ user.gender }}</td>
+                {% if p %}
+                <td>{{ p.age }}歳</td>
+                <td>{{ p.height }}cm</td>
+                <td>{{ p.weight }}kg</td>
+                <td>{{ "{:,}".format(p.annual_income) }}円</td>
+                <td>{{ p.deviation_score }}</td>
+                {% else %}
+                <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                {% endif %}
+                {% if l %}
+                <td>{{ "する" if l.smoking else "しない" }}</td>
+                <td>{{ "する" if l.drinking else "しない" }}</td>
+                {% else %}
+                <td>-</td><td>-</td>
+                {% endif %}
             </tr>
+            {% else %}
+            <tr><td colspan="11">登録されたユーザーはいません。</td></tr>
             {% endfor %}
         </tbody>
     </table>
