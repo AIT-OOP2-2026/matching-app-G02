@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Match</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>Match</h1>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li>Match</li>
+    </ul>
+
+    {# 「自分」を選ぶ #}
+    <form action="{{ url_for('match.index') }}" method="get">
+        <label>あなたは誰ですか?
+            <select name="me" required>
+                <option value="" disabled {% if not me %}selected{% endif %}>選択してください</option>
+                {% for u in users %}
+                <option value="{{ u.user_id }}" {% if me and me.user_id == u.user_id %}selected{% endif %}>{{ u.name }}(ID: {{ u.user_id }})</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">選択</button>
+    </form>
+
+    {% if me %}
+    <h2>{{ me.name }} さんにライクした人</h2>
+    {% if received %}
+    <table>
+        <thead>
+            <tr><th>名前</th><th>性別</th><th>ライクした日時</th><th>状態</th></tr>
+        </thead>
+        <tbody>
+            {% for like in received %}
+            <tr>
+                <td>{{ like.from_user.name }}</td>
+                <td>{{ like.from_user.gender }}</td>
+                <td>{{ like.created_at.strftime('%Y/%m/%d %H:%M') }}</td>
+                <td>{% if like.from_user_id in sent_ids %}マッチ成立{% else %}まだライクしていません{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>まだ誰にもライクされていません。</p>
+    {% endif %}
+
+    <h2>マッチ成立(お互いにライク)</h2>
+    {% if matches %}
+    <ul>
+        {% for u in matches %}
+        <li>{{ u.name }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>まだマッチした人はいません。</p>
+    {% endif %}
+
+    <h2>ほかのユーザー</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>名前</th>
+                <th>性別</th>
+                <th>年齢</th>
+                <th>身長</th>
+                <th>体重</th>
+                <th>年収</th>
+                <th>偏差値</th>
+                <th>喫煙</th>
+                <th>飲酒</th>
+                <th>&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in others %}
+            {# プロフィール・生活習慣が未登録の場合は user_id が None になる #}
+            {% set p = user.profile if user.profile and user.profile.user_id else none %}
+            {% set l = user.lifestyle if user.lifestyle and user.lifestyle.user_id else none %}
+            <tr>
+                <td>{{ user.name }}</td>
+                <td>{{ user.gender }}</td>
+                <td>{% if p %}{{ p.age }}歳{% else %}-{% endif %}</td>
+                <td>{% if p %}{{ p.height }}cm{% else %}-{% endif %}</td>
+                <td>{% if p %}{{ p.weight }}kg{% else %}-{% endif %}</td>
+                <td>{% if p %}{{ p.income_label }}{% else %}-{% endif %}</td>
+                <td>{% if p %}{{ p.deviation_score }}{% else %}-{% endif %}</td>
+                <td>{% if l %}{{ "する" if l.smoking else "しない" }}{% else %}-{% endif %}</td>
+                <td>{% if l %}{{ "する" if l.drinking else "しない" }}{% else %}-{% endif %}</td>
+                <td>
+                    {% if user.user_id in sent_ids %}
+                    <form action="{{ url_for('match.unlike') }}" method="post">
+                        <input type="hidden" name="me" value="{{ me.user_id }}">
+                        <input type="hidden" name="to" value="{{ user.user_id }}">
+                        ライク済み <button type="submit">取り消し</button>
+                    </form>
+                    {% else %}
+                    <form action="{{ url_for('match.like') }}" method="post">
+                        <input type="hidden" name="me" value="{{ me.user_id }}">
+                        <input type="hidden" name="to" value="{{ user.user_id }}">
+                        <button type="submit">ライク</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="10">ほかのユーザーがいません。</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</body>
+</html>
