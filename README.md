@@ -10,10 +10,10 @@
 Flask と peewee（ORM）を使い、データは SQLite に保存します。
 
 ## アピールポイント
+![実行写真（alt）](S__21159944.jpg)
 
-この部分に、発表に替わる内容を書きます。
-アプリケーション動作のサンプル動画などを貼り付けられると良いです。
-※動画の貼り付けは、GIFアニメーションなどでも可です。
+ユーザー情報を入力することで年齢　性別　飲酒喫煙　などの情報からグラフを作成しどのような人が登録しているかわかるようにしている。（名前は表示されないようになっている）
+LIKE機能を追加したことにより相手とマッチできる。
 
 ## 動作条件: require
 
@@ -72,10 +72,14 @@ models/
 ├── db.py           データベース接続
 ├── user.py         ユーザー基本情報（User）
 ├── profile.py      プロフィール情報（Profile）
-└── lifestyle.py    生活習慣情報（Lifestyle）
+├──lifestyle.py    生活習慣情報（Lifestyle）
+└──like.py          Likeのユーザー情報
 routes/
 ├── user.py         ユーザーの一覧・登録・編集
-└── detail.py       プロフィール・生活習慣の登録・編集
+├── detail.py       プロフィール・生活習慣の登録・編集
+├── match.py       　Likeをユーザーに送信
+└── dashboard.py   　グラフの作成のデータ情報
+
 templates/          各画面のHTML
 static/             CSS
 ```
