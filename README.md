@@ -42,25 +42,20 @@ $ python app.py
 ```
 
 
-ファイル名
 
-分類
-
-データ項目
-
-user.py
+- user.py
 
 ユーザー基本情報
 
 ID、名前、性別
 
-profile.py
+- profile.py
 
 プロフィール情報
 
 身長、体重、年齢、年収、偏差値
 
-lifestyle.py
+- lifestyle.py
 
 生活習慣情報
 
