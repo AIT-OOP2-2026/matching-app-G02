@@ -1,18 +1,13 @@
 # アプリ名: あなたとマッチ
 
-> アプリ名は、プロジェクトの顔でもあるので、適切な命名を行ってください。
-
 ---
 
 概要:
-> 概要には、このアプリで何ができるのかを簡潔に書きましょう。
 
-講義内資料サンプルコード
+マッチングアプリ用のユーザー情報を登録・一覧表示・編集できる Web アプリケーションです。
+ユーザーごとに「基本情報（名前・性別）」「プロフィール（年齢・身長・体重・年収・偏差値）」「生活習慣（喫煙・飲酒）」を登録し、一覧画面でまとめて確認できます。
 
-ユーザー、製品、注文のデータ登録を行う簡易アプリケーション
-
-データをデータベース(SQLite)に保管するためのサンプルコードを見せつつ外部ライブラリの使用方法について学ばせるためのサンプルです。
-グループワークの際に、このリポジトリを各グループのOrganizationにてforkしてもらい、開発を進めます。
+Flask と peewee（ORM）を使い、データは SQLite に保存します。
 
 ## アピールポイント
 
@@ -21,8 +16,6 @@
 ※動画の貼り付けは、GIFアニメーションなどでも可です。
 
 ## 動作条件: require
-
-> 動作に必要な条件を書いてください。
 
 ```bash
 python 3.14 or higher
@@ -34,145 +27,108 @@ peewee==4.5.3
 
 ## 使い方: usage
 
-> このリポジトリのアプリを動作させるために行う手順を詳細に書いてください。
-
 ```bash
 $ python app.py
 # Try accessing "http://localhost:8080" in your browser.
 ```
 
+1. トップページの「ユーザー一覧」から一覧画面を開く
+2. 「新規ユーザー追加」で名前と性別を登録する
+3. 登録後に詳細情報の画面へ移るので、年齢・身長・体重・年収・偏差値・喫煙・飲酒を選んで保存する
+4. 一覧画面の「編集」で名前・性別を、「詳細」で詳細情報を後から変更できる
 
-ファイル名
+> データベースの形が変わったときに一覧などでエラー（`no such column` など）が出る場合は、
+> `my_database.db` を削除してから起動し直してください（登録済みのデータは消えます）。
 
-分類
+# 画面とURL
 
-データ項目
+| 画面 | URL | 内容 | ファイル |
+|---|---|---|---|
+| トップ | `/` | 各画面へのリンク | `app.py` / `templates/index.html` |
+| ユーザー一覧 | `/users/` | 全ユーザーの基本情報・プロフィール・生活習慣を1つの表で表示 | `routes/user.py` / `templates/user_list.html` |
+| ユーザー登録 | `/users/add` | 名前・性別を登録し、詳細情報の画面へ移動 | `routes/user.py` / `templates/user_add.html` |
+| ユーザー編集 | `/users/edit/<user_id>` | 名前・性別を編集 | `routes/user.py` / `templates/user_edit.html` |
+| 詳細情報の登録・編集 | `/details/<user_id>/edit` | プロフィールと生活習慣を1画面でまとめて登録・編集 | `routes/detail.py` / `templates/detail_edit.html` |
 
-user.py
-
-ユーザー基本情報
-
-ID、名前、性別
-
-profile.py
-
-プロフィール情報
-
-身長、体重、年齢、年収、偏差値
-
-lifestyle.py
-
-生活習慣情報
-
-喫煙、飲酒
+- 一覧では、プロフィールや生活習慣が未登録の項目は「-」と表示します。
+- 年収は区分（例: 「300万円〜400万円」）、喫煙・飲酒は「する／しない」で表示します。
+- 入力値はサーバー側でも確認し、選択肢にない値や空の名前は登録しません（400エラー）。
+- ユーザーの削除機能は未実装です。
 
 # データベース設計
 
 ## 1. 概要
 
-SQLite3を用いてユーザー情報を管理する。
-データを「ユーザー基本情報」「プロフィール情報」「生活習慣情報」の3種類に分け、共通のユーザーIDによって関連付ける。
+SQLite を用いてユーザー情報を管理する。テーブルの作成・操作は peewee のモデルクラスで行う。
+データを「ユーザー基本情報」「プロフィール情報」「生活習慣情報」の3種類に分け、共通のユーザーID（`user_id`）によって関連付ける。
+
+データベースファイル名は `my_database.db`（`models/db.py` で定義）とし、アプリ起動時にテーブルが無ければ自動で作成する。
 
 ## 2. ファイル構成
 
 ```text
+app.py              アプリ本体（起動・Blueprint登録）
 models/
-├── user.py
-├── profile.py
-└── lifestyle.py
+├── db.py           データベース接続
+├── user.py         ユーザー基本情報（User）
+├── profile.py      プロフィール情報（Profile）
+└── lifestyle.py    生活習慣情報（Lifestyle）
+routes/
+├── user.py         ユーザーの一覧・登録・編集
+└── detail.py       プロフィール・生活習慣の登録・編集
+templates/          各画面のHTML
+static/             CSS
 ```
 
-## 3. ユーザー基本情報（user.py）
+## 3. ユーザー基本情報（models/user.py / テーブル `users`）
 
-### 3-1. 変数名
-
-| 項目 | 変数名 | データ型 |
-|---|---|---|
-| ユーザーID | `user_id` | int |
-| 名前 | `name` | str |
-| 性別 | `gender` | str |
-
-### 3-2. 関数名
-
-| 関数名 | 処理内容 |
-|---|---|
-| `create_user(user_id, name, gender)` | ユーザーの登録 |
-| `get_user(user_id)` | ユーザー情報の取得 |
-| `get_all_users()` | 全ユーザー情報の取得 |
-| `update_user(user_id, name, gender)` | ユーザー情報の更新 |
-| `delete_user(user_id)` | ユーザーの削除 |
-
-## 4. プロフィール情報（profile.py）
-
-### 4-1. 変数名
-
-| 項目 | 変数名 | データ型 | 単位 |
+| 項目 | 変数名 | データ型 | 備考 |
 |---|---|---|---|
-| ユーザーID | `user_id` | int | なし |
-| 身長 | `height` | float | cm |
-| 体重 | `weight` | float | kg |
-| 年齢 | `age` | int | 歳 |
-| 年収 | `annual_income` | int | 円 |
-| 偏差値 | `deviation_score` | float | なし |
+| ユーザーID | `user_id` | int | 主キー（自動採番） |
+| 名前 | `name` | str | 空欄は不可 |
+| 性別 | `gender` | str | `男性` / `女性` / `その他`（`GENDERS`） |
 
-### 4-2. 関数名
+## 4. プロフィール情報（models/profile.py / テーブル `profiles`）
 
-| 関数名 | 処理内容 |
+| 項目 | 変数名 | データ型 | 単位 | 選べる範囲 |
+|---|---|---|---|---|
+| ID | `id` | int | なし | 主キー（自動採番） |
+| ユーザーID | `user_id` | int | なし | `users` への外部キー（1ユーザーにつき1件） |
+| 年齢 | `age` | int | 歳 | 18〜80 |
+| 身長 | `height` | int | cm | 130〜210 |
+| 体重 | `weight` | int | kg | 30〜150 |
+| 年収 | `annual_income` | int | 万円 | 区分の下限値（下表） |
+| 偏差値 | `deviation_score` | float | なし | 30.0〜75.0（0.5刻み） |
+
+年収は金額そのものではなく、区分の下限値（万円）を保存する。画面には `income_label` で区分名を表示する。
+
+| 保存する値 | 表示 |
 |---|---|
-| `create_profile(user_id, height, weight, age, annual_income, deviation_score)` | プロフィールの登録 |
-| `get_profile(user_id)` | プロフィールの取得 |
-| `get_all_profiles()` | 全プロフィールの取得 |
-| `update_profile(user_id, height, weight, age, annual_income, deviation_score)` | プロフィールの更新 |
-| `delete_profile(user_id)` | プロフィールの削除 |
+| 0 | 0万円〜200万円 |
+| 200 | 200万円〜300万円 |
+| 300 | 300万円〜400万円 |
+| 400 | 400万円〜500万円 |
+| 500 | 500万円〜600万円 |
+| 600 | 600万円〜800万円 |
+| 800 | 800万円〜1000万円 |
+| 1000 | 1000万円〜1500万円 |
+| 1500 | 1500万円以上 |
 
-## 5. 生活習慣情報（lifestyle.py）
+## 5. 生活習慣情報（models/lifestyle.py / テーブル `lifestyles`）
 
-### 5-1. 変数名
+| 項目 | 変数名 | データ型 | 備考 |
+|---|---|---|---|
+| ID | `id` | int | 主キー（自動採番） |
+| ユーザーID | `user_id` | int | `users` への外部キー（1ユーザーにつき1件） |
+| 喫煙 | `smoking` | bool | True＝する / False＝しない |
+| 飲酒 | `drinking` | bool | True＝する / False＝しない |
 
-| 項目 | 変数名 | データ型 |
-|---|---|---|
-| ユーザーID | `user_id` | int |
-| 喫煙 | `smoking` | bool |
-| 飲酒 | `drinking` | bool |
-
-### 5-2. 関数名
-
-| 関数名 | 処理内容 |
-|---|---|
-| `create_lifestyle(user_id, smoking, drinking)` | 生活習慣情報の登録 |
-| `get_lifestyle(user_id)` | 生活習慣情報の取得 |
-| `get_all_lifestyles()` | 全生活習慣情報の取得 |
-| `update_lifestyle(user_id, smoking, drinking)` | 生活習慣情報の更新 |
-| `delete_lifestyle(user_id)` | 生活習慣情報の削除 |
-
-## 6. SQLite3のテーブル構成
-
-| テーブル名 | 管理する情報 | 対応ファイル |
-|---|---|---|
-| `users` | ユーザー基本情報 | `user.py` |
-| `profiles` | プロフィール情報 | `profile.py` |
-| `lifestyles` | 生活習慣情報 | `lifestyle.py` |
-
-データベースファイル名は `users.db` とする。
-
-## 7. 関数の共通命名ルール
-
-| 接頭辞 | 処理内容 | SQL文 |
-|---|---|---|
-| `create_` | データの登録 | INSERT |
-| `get_` | データの取得 | SELECT |
-| `get_all_` | 全データの取得 | SELECT |
-| `update_` | データの更新 | UPDATE |
-| `delete_` | データの削除 | DELETE |
-
-## 8. 共通データのルール
+## 6. 共通データのルール
 
 - すべてのテーブルで `user_id` を共通の識別番号とする。
-- 変数名と関数名はスネークケース（snake_case）で統一する。
-- 身長はcm、体重はkg、年収は円で管理する。
-- 喫煙・飲酒はTrue（する）、False（しない）で管理する。
-- SQLite3ではTrueを1、Falseを0として保存する。
-- 1人のユーザーに対して、プロフィール情報と生活習慣情報をそれぞれ1件登録する。
-- `users` の `user_id` を主キーとする。
-- `profiles` と `lifestyles` の `user_id` を主キーおよび外部キーとする。
-- ユーザーを削除する場合は、関連するプロフィール情報と生活習慣情報も削除する。
+- 変数名はスネークケース（snake_case）で統一する。
+- 身長は cm、体重は kg、年収は万円の区分で管理する。
+- 喫煙・飲酒は True（する）、False（しない）で管理する（SQLite には 1 / 0 で保存される）。
+- 1人のユーザーに対して、プロフィール情報と生活習慣情報をそれぞれ最大1件登録する（`user_id` に一意制約）。
+- プロフィールと生活習慣はまとめて保存し、途中で失敗した場合はどちらも保存しない（`db.atomic()`）。
+- 選択肢（年齢・身長・体重・偏差値・年収区分・性別）は各モデルファイルの定数で定義し、画面と入力チェックで共通して使う。
