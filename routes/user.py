@@ -31,8 +31,9 @@ def add():
         # 名前が空、または選択肢にない性別は受け付けない
         if not name or gender not in GENDERS:
             abort(400)
-        User.create(name=name, gender=gender)
-        return redirect(url_for('user.list'))
+        user = User.create(name=name, gender=gender)
+        # 登録できたら、そのまま年齢・身長などの入力画面へ移動する
+        return redirect(url_for('detail.edit', user_id=user.user_id))
 
     return render_template('user_add.html', genders=GENDERS)
 

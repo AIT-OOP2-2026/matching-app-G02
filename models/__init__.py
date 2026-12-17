@@ -3,16 +3,12 @@ from .db import db
 from .user import User
 from .profile import Profile
 from .lifestyle import Lifestyle
-from .product import Product
-from .order import Order
 
 # モデルのリストを定義しておくと、後でまとめて登録しやすくなります
 MODELS = [
     User,
     Profile,
     Lifestyle,
-    Product,
-    Order,
 ]
 
 # データベースの初期化関数

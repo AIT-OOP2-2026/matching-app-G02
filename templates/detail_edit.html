@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>詳細情報の登録・編集</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    {# 数字を選ぶプルダウンを作る部品。current は今の値(未登録なら none) #}
+    {% macro number_select(name, options, current) %}
+    <select name="{{ name }}" required>
+        <option value="" disabled {% if current is none %}selected{% endif %}>選択してください</option>
+        {% for n in options %}
+        <option value="{{ n }}" {% if current is not none and current == n %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+    </select>
+    {% endmacro %}
+
+    <h1>詳細情報を登録・編集</h1>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li><a href="{{ url_for('user.list') }}">ユーザー一覧</a></li>
+        <li>詳細情報</li>
+    </ul>
+
+    <p>ユーザー: {{ user.name }}(ID: {{ user.user_id }})</p>
+
+    <form action="{{ url_for('detail.edit', user_id=user.user_id) }}" method="post">
+        <label>年齢(歳): {{ number_select('age', ages, profile.age if profile else none) }}</label><br>
+        <label>身長(cm): {{ number_select('height', heights, profile.height if profile else none) }}</label><br>
+        <label>体重(kg): {{ number_select('weight', weights, profile.weight if profile else none) }}</label><br>
+        <label>年収:
+            <select name="annual_income" required>
+                <option value="" disabled {% if not profile %}selected{% endif %}>選択してください</option>
+                {% for lower, label in incomes %}
+                <option value="{{ lower }}" {% if profile and profile.annual_income == lower %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>偏差値: {{ number_select('deviation_score', deviations, profile.deviation_score if profile else none) }}</label><br>
+        <label>喫煙:
+            <select name="smoking" required>
+                <option value="0" {% if lifestyle and not lifestyle.smoking %}selected{% endif %}>しない</option>
+                <option value="1" {% if lifestyle and lifestyle.smoking %}selected{% endif %}>する</option>
+            </select>
+        </label><br>
+        <label>飲酒:
+            <select name="drinking" required>
+                <option value="0" {% if lifestyle and not lifestyle.drinking %}selected{% endif %}>しない</option>
+                <option value="1" {% if lifestyle and lifestyle.drinking %}selected{% endif %}>する</option>
+            </select>
+        </label><br>
+        <button type="submit">保存</button>
+    </form>
+</body>
+</html>
