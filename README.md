@@ -44,7 +44,7 @@ $ python app.py
 
 | 画面 | URL | 内容 | ファイル |
 |---|---|---|---|
-| トップ | `/` | 各画面へのリンク | `app.py` / `templates/index.html` |
+| トップ | `/` | 各画面へのリンクと、男女比・年齢層・年収・喫煙・飲酒のグラフ | `app.py` / `routes/dashboard.py` / `templates/index.html` |
 | ユーザー一覧 | `/users/` | 全ユーザーの基本情報・プロフィール・生活習慣を1つの表で表示 | `routes/user.py` / `templates/user_list.html` |
 | ユーザー登録 | `/users/add` | 名前・性別を登録し、詳細情報の画面へ移動 | `routes/user.py` / `templates/user_add.html` |
 | ユーザー編集 | `/users/edit/<user_id>` | 名前・性別を編集 | `routes/user.py` / `templates/user_edit.html` |

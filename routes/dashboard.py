@@ -1,11 +1,7 @@
-from flask import Blueprint, render_template
 from peewee import fn
 from models import User, Profile, Lifestyle
 from models.user import GENDERS
 from models.profile import INCOME_RANGES
-
-# Blueprintの作成
-dashboard_bp = Blueprint('dashboard', __name__, url_prefix='/dashboard')
 
 # 年齢層の区切り: (下限, 上限, 表示名)  ※登録できる年齢は18〜80歳
 AGE_GROUPS = [
@@ -58,16 +54,17 @@ def yes_no_stats(field):
             'values': [counts.get(True, 0), counts.get(False, 0)]}
 
 
-@dashboard_bp.route('/')
-def index():
-    stats = {
-        'gender': gender_stats(),
-        'age': age_stats(),
-        'income': income_stats(),
-        'smoking': yes_no_stats(Lifestyle.smoking),
-        'drinking': yes_no_stats(Lifestyle.drinking),
+def dashboard_context():
+    """トップページのグラフ表示に必要なデータをまとめて返す。"""
+    return {
+        'stats': {
+            'gender': gender_stats(),
+            'age': age_stats(),
+            'income': income_stats(),
+            'smoking': yes_no_stats(Lifestyle.smoking),
+            'drinking': yes_no_stats(Lifestyle.drinking),
+        },
+        'user_count': User.select().count(),
+        'profile_count': Profile.select().count(),
+        'lifestyle_count': Lifestyle.select().count(),
     }
-    return render_template('dashboard.html', title='データの集計', stats=stats,
-                           user_count=User.select().count(),
-                           profile_count=Profile.select().count(),
-                           lifestyle_count=Lifestyle.select().count())
